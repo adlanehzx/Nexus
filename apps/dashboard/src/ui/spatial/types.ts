@@ -39,6 +39,7 @@ export type WindowContentType =
   | "observability"
   | "career-education"
   | "trading-lab"
+  | "external-tools"
   | "osint"
   | "domotique";
 

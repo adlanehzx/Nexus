@@ -1,0 +1,147 @@
+name: nexus-tools
+
+services:
+  rugradar:
+    restart: unless-stopped
+    profiles: [blockchain]
+    image: ghcr.io/adlanehzx/rugradar:${RUGRADAR_TAG:-latest}
+    env_file:
+      - path: ./rugradar.env
+        required: false
+    ports:
+      - "127.0.0.1:8091:8091"
+    volumes:
+      - rugradar-data:/data
+
+  bastion:
+    restart: unless-stopped
+    profiles: [blockchain]
+    image: ghcr.io/adlanehzx/bastion-keeper:${BASTION_TAG:-latest}
+    env_file:
+      - path: ./bastion.env
+        required: false
+    environment:
+      DRY_RUN: "true"
+      BASTION_AUTOLOOP: "false"
+    ports:
+      - "127.0.0.1:8092:8092"
+
+  specto-db:
+    restart: unless-stopped
+    profiles: [qa]
+    image: postgres:16-alpine
+    env_file: ./specto-db.env
+    volumes:
+      - specto-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+
+  specto-redis:
+    restart: unless-stopped
+    profiles: [qa]
+    image: redis:7-alpine
+    volumes:
+      - specto-redis-data:/data
+
+  specto-model:
+    restart: unless-stopped
+    profiles: [qa]
+    image: node:24.20.0-bookworm-slim
+    user: "1000:1000"
+    command: ["node", "/app/lab-model/relay.mjs"]
+    volumes:
+      - ./lab-model:/app/lab-model:ro
+      - ${NEXUS_LAB_MODEL_DIR:-./lab-model-socket}:/run/nexus-lab-model:ro
+    networks: [specto-model]
+
+  specto-backend:
+    restart: unless-stopped
+    profiles: [qa]
+    image: ghcr.io/adlanehzx/specto-backend:${SPECTO_TAG:-latest}
+    env_file: ./specto.env
+    depends_on:
+      specto-db:
+        condition: service_healthy
+      specto-redis:
+        condition: service_started
+    environment:
+      FRONTEND_URL: http://localhost:3300
+      OPENAI_BASE_URL: http://specto-model:3211/v1
+      OPENAI_API_KEY: nexus-local
+    networks: [default, specto-model]
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - specto-screenshots:/app/screenshots
+
+  specto-frontend:
+    restart: unless-stopped
+    profiles: [qa]
+    image: ghcr.io/adlanehzx/specto-frontend:${SPECTO_TAG:-latest}
+    depends_on:
+      - specto-backend
+    ports:
+      - "127.0.0.1:3300:3000"
+
+  soravyn-db:
+    restart: unless-stopped
+    profiles: [marketing]
+    image: postgres:17-alpine
+    env_file: ./soravyn-db.env
+    volumes:
+      - soravyn-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+
+  soravyn-marketing-draft:
+    restart: unless-stopped
+    profiles: [marketing-agent]
+    image: node:24.20.0-bookworm-slim
+    env_file: ./soravyn-marketing.env
+    user: "1000:1000"
+    command: ["node", "/app/marketing-draft.mjs"]
+    volumes:
+      - ./soravyn/marketing-draft.mjs:/app/marketing-draft.mjs:ro
+      - ./lab-model:/app/lab-model:ro
+      - ${NEXUS_LAB_MODEL_DIR:-./lab-model-socket}:/run/nexus-lab-model:ro
+    networks: [marketing-draft]
+
+  soravyn:
+    restart: unless-stopped
+    profiles: [marketing]
+    image: ghcr.io/adlanehzx/soravyn:${SORAVYN_TAG:-latest}
+    env_file: ./soravyn.env
+    networks: [default, marketing-draft]
+    depends_on:
+      soravyn-db:
+        condition: service_healthy
+    environment:
+      PORT: "3200"
+      SERVE_UI: "true"
+      SORAVYN_DEPLOYMENT_MODE: authenticated
+      SORAVYN_DEPLOYMENT_EXPOSURE: private
+      SORAVYN_PUBLIC_URL: http://localhost:3200
+    volumes:
+      - soravyn-data:/soravyn
+    ports:
+      - "127.0.0.1:3200:3200"
+
+volumes:
+  rugradar-data:
+  specto-db-data:
+  specto-redis-data:
+  soravyn-db-data:
+  specto-screenshots:
+  soravyn-data:
+
+networks:
+  specto-model:
+    internal: true
+  marketing-draft:
+    internal: true

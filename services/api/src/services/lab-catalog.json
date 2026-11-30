@@ -1,0 +1,129 @@
+[
+  {
+    "id": "specto",
+    "title": "Specto",
+    "description": "Lancer le test QA configuré et consulter son résultat.",
+    "fields": [],
+    "action": {
+      "label": "Lancer le test",
+      "tool": "specto.smoke.run"
+    },
+    "tracking": {
+      "tool": "specto.smoke.status",
+      "pending": [
+        "running",
+        "queued",
+        "pending"
+      ]
+    },
+    "results": [
+      {
+        "key": "status",
+        "label": "Statut"
+      },
+      {
+        "key": "successfulChecks",
+        "label": "Vérifications réussies"
+      },
+      {
+        "key": "failedChecks",
+        "label": "Vérifications échouées"
+      }
+    ]
+  },
+  {
+    "id": "soravyn",
+    "title": "Soravyn",
+    "description": "Envoyer un brief marketing et lire le brouillon à relire.",
+    "fields": [
+      {
+        "name": "title",
+        "label": "Titre",
+        "kind": "text",
+        "maxLength": 150
+      },
+      {
+        "name": "brief",
+        "label": "Brief",
+        "kind": "textarea",
+        "maxLength": 4000
+      }
+    ],
+    "action": {
+      "label": "Envoyer le brief",
+      "tool": "soravyn.marketing.submit"
+    },
+    "tracking": {
+      "tool": "soravyn.marketing.status",
+      "pending": [
+        "todo",
+        "in_progress"
+      ]
+    },
+    "results": [
+      {
+        "key": "status",
+        "label": "Statut"
+      },
+      {
+        "key": "identifier",
+        "label": "Référence"
+      },
+      {
+        "key": "draft",
+        "label": "Brouillon",
+        "kind": "text"
+      }
+    ]
+  },
+  {
+    "id": "rugradar",
+    "title": "RugRadar",
+    "description": "Analyser un jeton BNB Chain.",
+    "fields": [
+      {
+        "name": "token",
+        "label": "Adresse du jeton",
+        "kind": "text",
+        "maxLength": 42
+      }
+    ],
+    "action": {
+      "label": "Analyser",
+      "tool": "rugradar.check"
+    },
+    "results": [
+      {
+        "key": "status",
+        "label": "Statut"
+      },
+      {
+        "key": "token",
+        "label": "Jeton",
+        "source": "input"
+      },
+      {
+        "key": "score",
+        "label": "Score sur 100"
+      },
+      {
+        "key": "level",
+        "label": "Niveau de risque"
+      },
+      {
+        "key": "honeypot",
+        "label": "Honeypot détecté"
+      },
+      {
+        "key": "findings",
+        "label": "Constats",
+        "kind": "details"
+      },
+      {
+        "key": "unknowns",
+        "label": "Limites",
+        "kind": "details"
+      }
+    ]
+  }
+]

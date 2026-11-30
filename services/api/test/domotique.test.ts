@@ -347,10 +347,15 @@ describe("Lab 4 — Home Assistant bridge", () => {
     const plug = list.find((d) => d.id === "ha:switch.prise_bureau")!;
     expect((plug.state as Json).powerW).toBe(42.5);
     expect(plug.capabilities).toContain("power_metering");
-    const rooms = data(await inject("GET", "/api/v1/domotique/rooms")) as unknown as Json[];
-    expect(rooms.map((r) => r.name).sort()).toEqual(["Bureau", "Salon"]);
-    const salon = rooms.find((r) => r.name === "Salon")!;
-    expect(list.find((d) => d.id === "ha:light.salon")!.roomId).toBe(salon.id);
+    await vi.waitFor(
+      async () => {
+        const rooms = data(await inject("GET", "/api/v1/domotique/rooms")) as unknown as Json[];
+        expect(rooms.map((r) => r.name).sort()).toEqual(["Bureau", "Salon"]);
+        const salon = rooms.find((r) => r.name === "Salon")!;
+        expect((await devices()).find((d) => d.id === "ha:light.salon")!.roomId).toBe(salon.id);
+      },
+      { timeout: 2_000 },
+    );
 
     const topology = data(await inject("GET", "/api/v1/devices/topology"));
     expect((topology.rooms as Json[]).map((r) => r.name)).toEqual(

@@ -58,6 +58,9 @@ const UsageCosts = lazySection("UsageCosts");
 const UsageTokens = lazySection("UsageTokens");
 const Providers = lazySection("Providers");
 const Domotique = lazySection("Domotique");
+const ExternalToolsLab = lazy(() =>
+  import("./ExternalToolsLab.js").then(({ ExternalToolsLab }) => ({ default: ExternalToolsLab })),
+);
 
 function backendUrl(): string {
   const injected = (import.meta as { env?: { VITE_NEXUS_URL?: string; PROD?: boolean } }).env;
@@ -192,6 +195,7 @@ export type SectionId =
   | "settings"
   | "career-education"
   | "trading-lab"
+  | "external-tools"
   | "osint"
   | "domotique"
   | "satellites"
@@ -207,6 +211,7 @@ const SECTION_IDS = new Set<SectionId>([
   "settings",
   "career-education",
   "trading-lab",
+  "external-tools",
   "osint",
   "domotique",
   "satellites",
@@ -221,6 +226,7 @@ export function isLabSection(id: SectionId): boolean {
   return (
     id === "career-education" ||
     id === "trading-lab" ||
+    id === "external-tools" ||
     id === "osint" ||
     id === "domotique" ||
     id === "satellites"
@@ -240,8 +246,11 @@ export function isSettingsSection(id: SectionId): boolean {
   return isSettingsSubSection(id) || id === "settings" || String(id).startsWith("settings-");
 }
 
+const externalLabHash = /^external-tools\/[a-z0-9-]+$/;
+
 function sectionFromHash(): SectionId {
   const candidate = window.location.hash.replace(/^#\/?/, "") as SectionId;
+  if (externalLabHash.test(candidate)) return "external-tools";
   if (candidate === "satellites") return "domotique";
   return SECTION_IDS.has(candidate) ? candidate : "chat";
 }
@@ -264,6 +273,7 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
       "Long-term planning, multi-track discovery, tailored application preparation, and confirmed actions.",
   },
 
+  "external-tools": { title: "Applications", description: "Specto et Soravyn." },
   "trading-lab": {
     title: "Trading Lab",
     description: "Paper portfolios, research markets, and risk experiments without real money.",
@@ -445,13 +455,17 @@ function AppContent() {
   const navigate = useCallback((next: SectionId): void => {
     setSection(next);
     const nextHash = `#/${next}`;
-    if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
+    if (window.location.hash !== nextHash) {
+      if (next === "external-tools") window.location.hash = nextHash;
+      else window.history.pushState(null, "", nextHash);
+    }
   }, []);
 
   // An unknown or aliased hash resolves to a real section; rewrite the address bar to
   // match so the URL never claims a page that is not the one on screen.
   useEffect(() => {
     const raw = window.location.hash.replace(/^#\/?/, "");
+    if (section === "external-tools" && externalLabHash.test(raw)) return;
     if (raw !== "" && raw !== section) window.history.replaceState(null, "", `#/${section}`);
   }, [section]);
 
@@ -789,6 +803,13 @@ function AppContent() {
                 onSelect={navigate}
               />
               <NavItem
+                id="external-tools"
+                label="Applications"
+                icon="mcp"
+                current={section}
+                onSelect={navigate}
+              />
+              <NavItem
                 id="osint"
                 label={t("nav.items.osint") || "Espace OSINT"}
                 icon="osint"
@@ -1064,6 +1085,8 @@ function renderSection(
       return <CareerEducation client={createCareerEducationClient(session)} />;
     case "trading-lab":
       return <TradingLab api={api} />;
+    case "external-tools":
+      return <ExternalToolsLab api={api} />;
     case "osint":
       return <OsintWorkspace api={api} onOpenMissions={() => navigate("mission-control")} />;
     case "overview":

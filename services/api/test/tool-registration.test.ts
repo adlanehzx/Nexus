@@ -3,7 +3,7 @@ import { ToolRegistry } from "@nexus/tools";
 import { TOOL_DOMAINS, registerToolDomains } from "../src/services/tool-registration.js";
 import { OsintService } from "../src/services/osint-service.js";
 import { FileWorkspaces } from "../src/services/file-workspaces.js";
-import type { HomeToolsHost } from "@nexus/devices";
+import { DeviceRegistry, DeviceSelector, type HomeToolsHost } from "@nexus/devices";
 
 /** Lab 4 — a host with no devices is enough to register the home tools. */
 const emptyHome: HomeToolsHost = {
@@ -25,14 +25,27 @@ const emptyHome: HomeToolsHost = {
 describe("tool domain registration", () => {
   it("registers every declared domain into the registry", () => {
     const registry = new ToolRegistry();
+    const devices = new DeviceRegistry();
     const registered = registerToolDomains(registry, {
+      bastionUrl: "http://127.0.0.1:8092",
+      rugRadarUrl: "http://127.0.0.1:8091",
+      devices: {
+        registry: devices,
+        selector: new DeviceSelector({ registry: devices }),
+        transport: {
+          dispatch: () => Promise.reject(new Error("unexpected dispatch")),
+          cancel: () => Promise.reject(new Error("unexpected cancel")),
+        },
+      },
       osint: new OsintService({}),
       domotique: emptyHome,
       fileWorkspaces: new FileWorkspaces(),
     });
 
-    expect(registered).toEqual(TOOL_DOMAINS.map((domain) => domain.name));
-    expect(registry.list().length).toBeGreaterThan(0);
+    expect(registered).toEqual(
+      TOOL_DOMAINS.filter((domain) => domain.name !== "agencies").map((domain) => domain.name),
+    );
+    expect(registry.list().map((tool) => tool.name)).toContain("device.terminal.execute");
   });
 
   it("exposes the OSINT tools the container used to register inline", () => {
@@ -48,6 +61,8 @@ describe("tool domain registration", () => {
     const registry = new ToolRegistry();
     const registered = registerToolDomains(registry, { osint: new OsintService({}) });
 
-    expect(registered).not.toContain("absent-domain");
+    expect(registered).not.toContain("devices");
+    expect(registered).not.toContain("rugradar");
+    expect(registered).not.toContain("bastion");
   });
 });

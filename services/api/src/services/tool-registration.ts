@@ -2,8 +2,16 @@ import { createDocumentTools, DocumentParser, DocumentMemoryBridge } from "@nexu
 import type { MemoryService } from "@nexus/memory";
 import type { FileWorkspaces } from "./file-workspaces.js";
 import { createOsintTools } from "@nexus/osint";
-import { createHomeTools, type HomeToolsHost } from "@nexus/devices";
+import {
+  createDeviceTools,
+  createHomeTools,
+  standardDeviceToolSpecs,
+  type DeviceToolsOptions,
+  type HomeToolsHost,
+} from "@nexus/devices";
 import type { ToolDefinition, ToolRegistry } from "@nexus/tools";
+import { createBastionStatusTool } from "./bastion-tool.js";
+import { createRugRadarCheckTool, createRugRadarStatsTool } from "./rugradar-tool.js";
 import type { OsintService } from "./osint-service.js";
 
 /**
@@ -25,8 +33,12 @@ import type { OsintService } from "./osint-service.js";
 /** What a domain may draw on to build its tools. */
 export interface ToolDomainContext {
   readonly osint: OsintService;
+  readonly agencyTools?: readonly ToolDefinition<never, unknown>[];
+  readonly bastionUrl?: string | undefined;
+  readonly rugRadarUrl?: string | undefined;
   readonly memory?: MemoryService;
   readonly fileWorkspaces?: FileWorkspaces;
+  readonly devices?: Omit<DeviceToolsOptions, "specs">;
   /** Lab 4 — house devices, scenes. Absent = domain contributes nothing. */
   readonly domotique?: HomeToolsHost | undefined;
 }
@@ -41,11 +53,7 @@ export interface ToolDomain {
 /**
  * Domains registered at container construction.
  *
- * Adding a domain is one entry here. It is the whole point: lot 3.1 has four
- * tool factories written and never registered — `createDocumentTools`,
- * `createGoogleWorkspaceTools`, `createDeviceTools`, `createActivepiecesTools` —
- * and each of them lands as one line in this array rather than as a diff
- * against the container constructor.
+ * Add each domain here so its tools can be registered once at boot.
  */
 export const TOOL_DOMAINS: readonly ToolDomain[] = [
   {
@@ -62,6 +70,37 @@ export const TOOL_DOMAINS: readonly ToolDomain[] = [
   {
     name: "osint",
     tools: (context) => createOsintTools(context.osint),
+  },
+  {
+    name: "bastion",
+    tools: (context) =>
+      context.bastionUrl
+        ? ([createBastionStatusTool(context.bastionUrl)] as unknown as ToolDefinition<
+            never,
+            unknown
+          >[])
+        : [],
+  },
+  {
+    name: "rugradar",
+    tools: (context) =>
+      context.rugRadarUrl
+        ? ([
+            createRugRadarStatsTool(context.rugRadarUrl),
+            createRugRadarCheckTool(context.rugRadarUrl),
+          ] as unknown as ToolDefinition<never, unknown>[])
+        : [],
+  },
+  {
+    name: "agencies",
+    tools: (context) => context.agencyTools ?? [],
+  },
+  {
+    name: "devices",
+    tools: (context) =>
+      context.devices
+        ? createDeviceTools({ ...context.devices, specs: standardDeviceToolSpecs() })
+        : [],
   },
   {
     name: "domotique",

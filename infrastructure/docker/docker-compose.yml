@@ -113,6 +113,9 @@ services:
       MASTER_KEY: ${MASTER_KEY:?MASTER_KEY is required}
       MISSION_CONTROL_URL: ${MISSION_CONTROL_URL:-http://127.0.0.1:18100}
       BU_CDP_URL: ${BU_CDP_URL:-http://127.0.0.1:19222}
+      NEXUS_LAB_MODEL_USER_ID: ${NEXUS_LAB_MODEL_USER_ID:-}
+      NEXUS_LAB_LOCAL_MODEL: ${NEXUS_LAB_LOCAL_MODEL:-}
+      NEXUS_LAB_MODEL_SOCKET: /run/nexus-lab-model/model.sock
       NEXUS_RUNTIME_CONFIG_DIR: /var/lib/nexus/runtime-config
       NEXUS_BROWSER_ARTIFACTS_DIR: /var/lib/nexus/artifacts/browser
       NEXUS_OBSERVABILITY_DIR: /var/lib/nexus/observability
@@ -151,10 +154,20 @@ services:
       NEXUS_MCP_LINEAR_CLIENT_SECRET: ${NEXUS_MCP_LINEAR_CLIENT_SECRET:-}
       NEXUS_MCP_NOTION_CLIENT_ID: ${NEXUS_MCP_NOTION_CLIENT_ID:-}
       NEXUS_MCP_NOTION_CLIENT_SECRET: ${NEXUS_MCP_NOTION_CLIENT_SECRET:-}
+      NEXUS_SPECTO_UI_URL: ${NEXUS_SPECTO_UI_URL:-}
+      NEXUS_SORAVYN_UI_URL: ${NEXUS_SORAVYN_UI_URL:-}
+      SPECTO_API_URL: ${SPECTO_API_URL:-}
+      SPECTO_SMOKE_TEST_ID: ${SPECTO_SMOKE_TEST_ID:-}
+      SORAVYN_API_URL: ${SORAVYN_API_URL:-}
+      SORAVYN_COMPANY_ID: ${SORAVYN_COMPANY_ID:-}
+      SORAVYN_MARKETING_AGENT_ID: ${SORAVYN_MARKETING_AGENT_ID:-}
+      BASTION_URL: ${BASTION_URL:-}
+      RUGRADAR_URL: ${RUGRADAR_URL:-}
     network_mode: host
     volumes:
       - ${NEXUS_ACP_WORKSPACE_HOST_DIR:-/var/lib/nexus/workspaces}:${NEXUS_ACP_WORKSPACE_HOST_DIR:-/var/lib/nexus/workspaces}
       - nexus-models:/var/lib/nexus/models
+      - ${NEXUS_LAB_MODEL_DIR:-./lab-model-socket}:/run/nexus-lab-model
       - nexus-runtime-config:/var/lib/nexus/runtime-config
       - nexus-artifacts:/var/lib/nexus/artifacts
       - nexus-observability:/var/lib/nexus/observability

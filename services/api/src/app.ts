@@ -56,6 +56,7 @@ import { satelliteRoutes } from "./routes/v1/satellites.js";
 import { domotiqueRoutes } from "./routes/v1/domotique.js";
 import { SatelliteService } from "./services/satellite-service.js";
 import { createFireTvTool, FireTvService } from "./services/fire-tv.js";
+import { externalToolsRoutes } from "./routes/v1/external-tools.js";
 import { osintRoutes } from "./routes/v1/osint.js";
 import { worktreeRoutes } from "./routes/v1/worktrees.js";
 import { checkpointRoutes } from "./routes/v1/checkpoints.js";
@@ -327,6 +328,7 @@ export async function buildApp(options: BuildAppOptions) {
       await v1.register(careerAutonomyRoutes);
       await v1.register(linkedInContentRoutes);
       await v1.register(osintRoutes);
+      await v1.register(externalToolsRoutes);
       await v1.register(satelliteRoutes);
       await v1.register(domotiqueRoutes);
       await v1.register(fileWorkspaceRoutes);

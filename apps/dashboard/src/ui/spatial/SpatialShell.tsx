@@ -150,6 +150,13 @@ export function SpatialShell({ store, api, session, onToggleClassicView }: Spati
         action: () => openWindow("trading-lab", "Trading Lab & Stratégies"),
       },
       {
+        id: "win-external-tools",
+        title: "Ouvrir Applications",
+        subtitle: "Specto et Soravyn",
+        category: "Windows",
+        action: () => openWindow("external-tools", "Applications"),
+      },
+      {
         id: "win-career",
         title: "Ouvrir Career & Education",
         subtitle: "Parcours et veille professionnelle",

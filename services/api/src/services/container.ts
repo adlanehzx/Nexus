@@ -137,6 +137,7 @@ import type { LinkedInIntegrationService } from "./linkedin-integration.js";
 import { PrismaOsintStore } from "./persistence/prisma-osint-store.js";
 import { OsintMissionService } from "./osint-missions.js";
 import { OsintService } from "./osint-service.js";
+import { createAgencyTools } from "./agency-tools.js";
 import { registerToolDomains } from "./tool-registration.js";
 import {
   DomotiqueService,
@@ -877,10 +878,14 @@ export class ServiceContainer {
     });
     this.domotique.attachVoice(this.satelliteVoice);
     registerToolDomains(this.toolRegistry, {
+      agencyTools: createAgencyTools(this.vault, process.env),
+      bastionUrl: process.env.BASTION_URL,
+      rugRadarUrl: process.env.RUGRADAR_URL,
       osint: this.osint,
       memory: this.memoryService,
       fileWorkspaces: this.fileWorkspaces,
       domotique: this.domotique.toolsHost(),
+      devices: { registry: this.deviceRegistry, selector: this.selector, transport: this.gateway },
     });
     this.missionControl = options.missionControl;
     this.notificationDispatcher = options.notificationDispatcher;

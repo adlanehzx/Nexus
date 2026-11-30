@@ -1558,6 +1558,20 @@ export interface McpActivityDto {
   createdAt: string;
 }
 
+export interface LabDefinition {
+  id: string;
+  title: string;
+  description: string;
+  available: boolean;
+  fields: { name: string; label: string; kind: "text" | "textarea"; maxLength: number }[];
+  action: string;
+  pending: string[];
+  confirmationRequired: boolean;
+  results: { key: string; label: string; kind?: "text" | "details" }[];
+}
+
+export type LabResult = { id: string; status: string } & Record<string, unknown>;
+
 export class DashboardApi {
   readonly #session: SessionManager;
 
@@ -3143,6 +3157,56 @@ export class DashboardApi {
 
   removeHomeTv(serial: string): Promise<{ deleted: boolean }> {
     return this.#request("DELETE", `/api/v1/domotique/tvs/${encodeURIComponent(serial)}`);
+  }
+
+  bastionStatus(): Promise<
+    | { configured: false; dryRun: boolean }
+    | {
+        configured: true;
+        dryRun: boolean;
+        chainId: number;
+        vault: string;
+        pollIntervalSecs: number;
+      }
+    | null
+  > {
+    return this.#get("/api/v1/mission-control/trading/bastion");
+  }
+
+  externalTools(): Promise<LabDefinition[]> {
+    return this.#get("/api/v1/labs/external-tools");
+  }
+
+  labHistory(lab: string): Promise<{ updatedAt: string; result: LabResult }[]> {
+    return this.#get(`/api/v1/labs/external-tools/${encodeURIComponent(lab)}/history`);
+  }
+
+  runLabAction(
+    lab: string,
+    action: "run" | "status",
+    input: Record<string, string>,
+    confirmed = false,
+  ): Promise<LabResult> {
+    return this.#request(
+      "POST",
+      `/api/v1/labs/external-tools/${encodeURIComponent(lab)}/${action}`,
+      { input, confirmed },
+    );
+  }
+
+  checkRugRadarToken(token: string): Promise<{
+    simulation_complete: boolean;
+    score: number;
+    level: string;
+    honeypot: boolean;
+    findings: string[];
+    unknowns: string[];
+  }> {
+    return this.#request("POST", "/api/v1/mission-control/trading/rugradar/check", { token });
+  }
+
+  rugRadarStats(): Promise<{ total: number; honeypots: number } | null> {
+    return this.#get("/api/v1/mission-control/trading/rugradar");
   }
 
   tradingStatus(): Promise<TradingStatus> {

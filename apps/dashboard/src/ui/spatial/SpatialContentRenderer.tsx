@@ -57,6 +57,9 @@ const Providers = lazySection("Providers");
 const Organizations = lazySection("Organizations");
 const Observability = lazySection("Observability");
 const TradingLab = lazySection("TradingLab");
+const ExternalToolsLab = lazy(() =>
+  import("../ExternalToolsLab.js").then(({ ExternalToolsLab }) => ({ default: ExternalToolsLab })),
+);
 const Domotique = lazySection("Domotique");
 const Marketplace = lazySection("Marketplace");
 const Notifications = lazySection("Notifications");
@@ -176,6 +179,8 @@ function renderWindowContent(
       return <CareerEducation client={createCareerEducationClient(session)} />;
     case "trading-lab":
       return <TradingLab api={api} />;
+    case "external-tools":
+      return <ExternalToolsLab api={api} />;
     case "osint":
       return <OsintWorkspace api={api} onOpenMissions={() => onNavigate("mission-control")} />;
     case "domotique":

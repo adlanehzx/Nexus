@@ -1,0 +1,100 @@
+.external-labs {
+  display: grid;
+  gap: var(--nx-space-4);
+  padding: var(--nx-space-4);
+}
+
+.external-labs__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-space-2);
+}
+
+.external-labs__nav a {
+  padding: var(--nx-space-2) var(--nx-space-3);
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius-md);
+  color: var(--nx-text-muted);
+  text-decoration: none;
+}
+
+.external-labs__nav a:hover,
+.external-labs__nav a[aria-current="page"] {
+  border-color: var(--nx-accent);
+  color: var(--nx-text);
+  background: var(--nx-surface-hover);
+}
+
+.external-labs__page {
+  display: grid;
+  gap: var(--nx-space-4);
+  width: min(100%, 48rem);
+  padding: var(--nx-space-4);
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-surface-raised);
+}
+
+.external-labs__page :is(h2, h3, p, dl) {
+  margin: 0;
+}
+
+.external-labs__page header p,
+.external-labs__page dt {
+  color: var(--nx-text-muted);
+}
+
+.external-labs__page form,
+.external-labs__field,
+.external-labs__result,
+.external-labs__result dl {
+  display: grid;
+  gap: var(--nx-space-3);
+}
+
+.external-labs__field :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  color: var(--nx-text);
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-line-strong);
+  border-radius: var(--nx-radius-md);
+  padding: var(--nx-space-2) var(--nx-space-3);
+  font: inherit;
+}
+
+.external-labs__field textarea {
+  resize: vertical;
+}
+
+.external-labs__confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+}
+
+.external-labs__page .nx-button {
+  justify-self: start;
+}
+
+.external-labs__result {
+  border-top: 1px solid var(--nx-line);
+  padding-block-start: var(--nx-space-3);
+  overflow-wrap: anywhere;
+}
+
+.external-labs__result dd {
+  margin-inline-start: 0;
+}
+
+.external-labs__text {
+  white-space: pre-wrap;
+}
+
+.external-labs__history {
+  display: grid;
+  gap: var(--nx-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

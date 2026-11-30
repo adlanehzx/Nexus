@@ -1,3 +1,4 @@
+import { startLabModelBridge } from "./services/lab-model-bridge.js";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { getConfig, loadDotEnv } from "@nexus/config";
@@ -351,6 +352,23 @@ async function main(): Promise<void> {
     "API listening",
   );
 
+  const modelSocket = process.env.NEXUS_LAB_MODEL_SOCKET;
+  const modelOwner = process.env.NEXUS_LAB_MODEL_USER_ID;
+  const localModel = process.env.NEXUS_LAB_LOCAL_MODEL;
+  const localProvider = localModel ? new OllamaProvider({ model: localModel }) : undefined;
+  const modelBridge =
+    modelSocket && modelOwner
+      ? await startLabModelBridge({
+          path: modelSocket,
+          userId: modelOwner,
+          paused: () => services.pause.paused,
+          provider: async () =>
+            (await runtimeConfiguration.loadLlmRouting()).enabled
+              ? llmRuntime
+              : (localProvider ?? llmRuntime),
+        })
+      : undefined;
+
   // Lab 4 — announce NEXUS on the LAN (`_nexus._tcp.local`) so a freshly
   // flashed ESP32 satellite finds the API without anyone typing an address.
   const mdns =
@@ -407,6 +425,8 @@ async function main(): Promise<void> {
     forceExit.unref();
 
     try {
+      modelBridge?.close();
+      modelBridge?.closeAllConnections();
       await app.close();
       await Promise.allSettled([
         services.mcp?.stop(),
