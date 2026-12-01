@@ -56,7 +56,7 @@ jobs:
           echo "MIGRATE_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/migrate" >> "$GITHUB_ENV"
           echo "WORKER_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/worker" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v4
 
       - uses: docker/setup-buildx-action@v3
 
